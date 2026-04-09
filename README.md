@@ -1,36 +1,114 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Веб-приложение для учёта заказов и этапов выполнения в столярном производстве
 
-## Getting Started
+Компактное учебное full-stack приложение для курсовой работы по командной разработке. Система помогает учитывать заказы небольшой столярной мастерской: создавать их, отслеживать этап выполнения, редактировать данные, фильтровать список и быстро показывать сводку по текущему состоянию производства.
 
-First, run the development server:
+## Стек
+
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS
+- Prisma
+- SQLite
+- ESLint
+
+## Что умеет приложение
+
+- главная страница со сводкой по заказам;
+- список заказов с поиском и фильтрацией по статусу;
+- создание нового заказа;
+- карточка заказа с полными данными;
+- редактирование заказа;
+- изменение статуса через интерфейс;
+- удаление заказа с подтверждением;
+- seed-данные для демонстрации.
+
+## Как установить зависимости
+
+```bash
+npm install
+```
+
+## Как подготовить окружение
+
+1. Создайте файл `.env` на основе `.env.example`.
+2. Проверьте, что в нём указано:
+
+```env
+DATABASE_URL="file:./dev.db"
+```
+
+## Как применить миграции Prisma
+
+```bash
+npm run prisma:generate
+npm run prisma:migrate
+```
+
+Скрипт `prisma:migrate` применяет готовые миграции из папки `prisma/migrations` к локальной SQLite-базе.
+
+## Как заполнить БД seed-данными
+
+```bash
+npm run prisma:seed
+```
+
+После этого в базе появятся 10 демонстрационных заказов с разными материалами, сроками и статусами.
+
+## Как запустить проект
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение будет доступно по адресу `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Полезные команды
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+npm start
+```
 
-## Learn More
+## Страницы приложения
 
-To learn more about Next.js, take a look at the following resources:
+- `/` — дашборд со статистикой и последними заказами;
+- `/orders` — список заказов с поиском и фильтрацией;
+- `/orders/new` — форма создания заказа;
+- `/orders/[id]` — карточка заказа;
+- `/orders/[id]/edit` — форма редактирования заказа.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Как разделён frontend и backend
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Backend:
 
-## Deploy on Vercel
+- Prisma schema и SQLite;
+- API-роуты `app/api/orders/*`;
+- генерация номера заказа;
+- серверная валидация и CRUD-логика;
+- хранение и изменение статусов.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Frontend:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- страницы App Router;
+- навигация и общий layout;
+- дашборд, список заказов, карточка и формы;
+- поиск, фильтрация и визуализация статусов;
+- обработка ошибок и пустых состояний.
+
+Клиентская часть получает и изменяет данные через API, поэтому в проекте явно видно разделение frontend/backend.
+
+## Документация для курсовой
+
+Материалы для отчёта и защиты находятся в папке `docs/`:
+
+- `project-overview.md`
+- `architecture.md`
+- `team-roles.md`
+- `backlog.md`
+- `sprints.md`
+- `report-material-backend.md`
+- `report-material-frontend.md`
+- `testing.md`
+- `demo-scenario.md`
+- `screenshots-checklist.md`

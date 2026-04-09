@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 
+import { generateOrderNumber } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
+import {
+  createOrderSchema,
+  formatZodFieldErrors,
+  normalizeOrderPayload,
+} from "@/lib/validation/order";
 
 export const dynamic = "force-dynamic";
 
@@ -24,29 +30,27 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const payload = await request.json();
-    const latestOrder = await prisma.order.findFirst({
-      orderBy: { id: "desc" },
-      select: { id: true },
-    });
+    const parsedPayload = createOrderSchema.safeParse(payload);
 
-    const orderNumber = `ORD-${String((latestOrder?.id ?? 1000) + 1).padStart(
-      4,
-      "0",
-    )}`;
+    if (!parsedPayload.success) {
+      return NextResponse.json(
+        {
+          error: "Проверьте корректность заполнения формы.",
+          fieldErrors: formatZodFieldErrors(parsedPayload.error),
+        },
+        { status: 400 },
+      );
+    }
 
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-        clientName: String(payload.clientName ?? "").trim(),
-        productName: String(payload.productName ?? "").trim(),
-        material: String(payload.material ?? "").trim(),
-        quantity: Number(payload.quantity ?? 1),
-        dimensions: String(payload.dimensions ?? "").trim(),
-        deadline: new Date(`${payload.deadline}T00:00:00`),
-        estimatedCost: Math.round(Number(payload.estimatedCost ?? 0)),
-        status: "NEW",
-        comment: payload.comment ? String(payload.comment).trim() : null,
-      },
+    const order = await prisma.$transaction(async (tx) => {
+      const orderNumber = await generateOrderNumber(tx);
+
+      return tx.order.create({
+        data: {
+          orderNumber,
+          ...normalizeOrderPayload(parsedPayload.data),
+        },
+      });
     });
 
     return NextResponse.json(order, { status: 201 });

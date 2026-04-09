@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
+import {
+  formatZodFieldErrors,
+  normalizeOrderPayload,
+  updateOrderSchema,
+  updateStatusSchema,
+} from "@/lib/validation/order";
 
 export const dynamic = "force-dynamic";
 
@@ -75,29 +81,43 @@ export async function PATCH(request: Request, context: RouteContext) {
       payload && typeof payload === "object" ? Object.keys(payload) : [];
 
     if (payloadKeys.length === 1 && payloadKeys.includes("status")) {
+      const parsedStatus = updateStatusSchema.safeParse(payload);
+
+      if (!parsedStatus.success) {
+        return NextResponse.json(
+          {
+            error: "Некорректный статус заказа.",
+            fieldErrors: formatZodFieldErrors(parsedStatus.error),
+          },
+          { status: 400 },
+        );
+      }
+
       const order = await prisma.order.update({
         where: { id: orderId },
         data: {
-          status: payload.status,
+          status: parsedStatus.data.status,
         },
       });
 
       return NextResponse.json(order);
     }
 
+    const parsedPayload = updateOrderSchema.safeParse(payload);
+
+    if (!parsedPayload.success) {
+      return NextResponse.json(
+        {
+          error: "Проверьте корректность заполнения формы.",
+          fieldErrors: formatZodFieldErrors(parsedPayload.error),
+        },
+        { status: 400 },
+      );
+    }
+
     const order = await prisma.order.update({
       where: { id: orderId },
-      data: {
-        clientName: String(payload.clientName ?? "").trim(),
-        productName: String(payload.productName ?? "").trim(),
-        material: String(payload.material ?? "").trim(),
-        quantity: Number(payload.quantity ?? 1),
-        dimensions: String(payload.dimensions ?? "").trim(),
-        deadline: new Date(`${payload.deadline}T00:00:00`),
-        estimatedCost: Math.round(Number(payload.estimatedCost ?? 0)),
-        status: payload.status,
-        comment: payload.comment ? String(payload.comment).trim() : null,
-      },
+      data: normalizeOrderPayload(parsedPayload.data),
     });
 
     return NextResponse.json(order);

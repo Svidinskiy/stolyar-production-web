@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  NEW
+  APPROVED
+  CUTTING
+  ASSEMBLY
+  PAINTING
+  READY
+  DELIVERED
+  CANCELED
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  orderNumber   String      @unique
+  clientName    String
+  productName   String
+  material      String
+  quantity      Int
+  dimensions    String
+  deadline      DateTime
+  estimatedCost Int
+  status        OrderStatus @default(NEW)
+  comment       String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}

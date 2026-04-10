@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+import { AppHeader } from "@/components/layout/app-header";
+
 export const metadata: Metadata = {
   title: {
     default: "Столярная мастерская",
@@ -19,9 +21,12 @@ export default function RootLayout({
     <html lang="ru">
       <body className="min-h-screen bg-background text-foreground antialiased">
         <div className="page-glow" aria-hidden="true" />
-        <main className="relative mx-auto min-h-screen max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          {children}
-        </main>
+        <div className="relative min-h-screen">
+          <AppHeader />
+          <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            {children}
+          </main>
+        </div>
       </body>
     </html>
   );

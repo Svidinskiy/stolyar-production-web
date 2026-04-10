@@ -99,92 +99,75 @@ export function DashboardScreen() {
         />
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <section className="rounded-3xl border border-stone-200/80 bg-white/85 p-6 shadow-sm">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-stone-500">
-                Последние заказы
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold text-stone-950">
-                Актуальная производственная лента
-              </h2>
-            </div>
-
-            <Link
-              href="/orders"
-              className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-50"
-            >
-              Все заказы
-            </Link>
+      <section className="rounded-3xl border border-stone-200/80 bg-white/85 p-6 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-[0.3em] text-stone-500">
+              Последние заказы
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold text-stone-950">
+              Актуальная производственная лента
+            </h2>
           </div>
 
-          {latestOrders.length === 0 ? (
-            <div className="mt-6">
-              <EmptyState
-                title="Заказов пока нет"
-                description="После добавления первого заказа здесь появятся последние изменения и быстрый переход в карточки."
-                actionHref="/orders/new"
-                actionLabel="Создать первый заказ"
-              />
-            </div>
-          ) : (
-            <div className="mt-6 space-y-4">
-              {latestOrders.map((order) => (
-                <div
-                  key={order.id}
-                  className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-stone-50/80 p-4 lg:flex-row lg:items-center lg:justify-between"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <p className="text-xs uppercase tracking-[0.26em] text-stone-500">
-                        {order.orderNumber}
-                      </p>
-                      <StatusBadge status={order.status} />
-                    </div>
-                    <p className="mt-2 text-lg font-semibold text-stone-900">
-                      {order.productName}
-                    </p>
-                    <p className="text-sm text-stone-600">
-                      {order.clientName} • срок до {formatDate(order.deadline)}
-                    </p>
-                  </div>
+          <Link
+            href="/orders"
+            className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-50"
+          >
+            Все заказы
+          </Link>
+        </div>
 
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <p className="text-sm text-stone-500">Стоимость</p>
-                      <p className="text-lg font-semibold text-stone-900">
-                        {formatCurrency(order.estimatedCost)}
-                      </p>
-                    </div>
-                    <Link
-                      href={`/orders/${order.id}`}
-                      className="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
-                    >
-                      Открыть
-                    </Link>
+        {latestOrders.length === 0 ? (
+          <div className="mt-6">
+            <EmptyState
+              title="Заказов пока нет"
+              description="После добавления первого заказа здесь появятся последние изменения и быстрый переход в карточки."
+              actionHref="/orders/new"
+              actionLabel="Создать первый заказ"
+            />
+          </div>
+        ) : (
+          <div className="mt-6 space-y-4">
+            {latestOrders.map((order) => (
+              <div
+                key={order.id}
+                className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-stone-50/80 p-4 lg:flex-row lg:items-center lg:justify-between"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <p className="text-xs uppercase tracking-[0.26em] text-stone-500">
+                      {order.orderNumber}
+                    </p>
+                    <StatusBadge status={order.status} />
                   </div>
+                  <p className="mt-2 text-lg font-semibold text-stone-900">
+                    {order.productName}
+                  </p>
+                  <p className="text-sm text-stone-600">
+                    {order.clientName} • срок до {formatDate(order.deadline)}
+                  </p>
                 </div>
-              ))}
-            </div>
-          )}
-        </section>
 
-        <aside className="rounded-3xl border border-stone-200/80 bg-[linear-gradient(180deg,rgba(255,252,247,0.95),rgba(244,232,213,0.85))] p-6 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.3em] text-stone-500">
-            Демонстрационный акцент
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold text-stone-950">
-            Что показать на защите
-          </h2>
-          <ul className="mt-5 space-y-4 text-sm leading-6 text-stone-700">
-            <li>Разделение на клиентский интерфейс и API для работы с заказами.</li>
-            <li>Хранение статусов в SQLite через Prisma и автоматическую генерацию номера заказа.</li>
-            <li>Единый сценарий: список, карточка, изменение статуса, редактирование и удаление.</li>
-            <li>Командную документацию в папке `docs` для отчёта и защиты курсовой.</li>
-          </ul>
-        </aside>
-      </div>
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <p className="text-sm text-stone-500">Стоимость</p>
+                    <p className="text-lg font-semibold text-stone-900">
+                      {formatCurrency(order.estimatedCost)}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/orders/${order.id}`}
+                    className="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700"
+                  >
+                    Открыть
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
